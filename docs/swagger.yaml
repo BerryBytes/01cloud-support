@@ -1,0 +1,755 @@
+basePath: /
+definitions:
+  ticket.Application:
+    properties:
+      id:
+        type: integer
+      name:
+        type: string
+    type: object
+  ticket.AssignTicketRequest:
+    properties:
+      assignedTo:
+        type: integer
+      ticketId:
+        type: integer
+    type: object
+  ticket.AssignTicketResponse:
+    properties:
+      ok:
+        type: boolean
+    type: object
+  ticket.Attachment:
+    properties:
+      fileName:
+        type: string
+      fileType:
+        type: string
+      fileValue:
+        type: string
+    type: object
+  ticket.CreateIssueTypeRequest:
+    properties:
+      description:
+        type: string
+      supportType:
+        type: integer
+      title:
+        type: string
+    type: object
+  ticket.CreateIssueTypeResponse:
+    properties:
+      ok:
+        type: boolean
+    type: object
+  ticket.CreateTicketGroupsRequest:
+    properties:
+      description:
+        type: string
+      title:
+        type: string
+    type: object
+  ticket.CreateTicketGroupsResponse:
+    properties:
+      ok:
+        type: boolean
+    type: object
+  ticket.CreateTicketReplyRequest:
+    properties:
+      file:
+        items:
+          $ref: '#/definitions/ticket.Attachment'
+        type: array
+      reply:
+        type: string
+      ticketId:
+        type: integer
+      userId:
+        type: integer
+    type: object
+  ticket.CreateTicketReplyResponse:
+    properties:
+      ok:
+        type: boolean
+    type: object
+  ticket.CreateTicketRequest:
+    properties:
+      files:
+        items:
+          $ref: '#/definitions/ticket.Attachment'
+        type: array
+      ticket:
+        $ref: '#/definitions/ticket.TicketRequest'
+    type: object
+  ticket.CreateTicketResponse:
+    properties:
+      ok:
+        type: boolean
+      ticket:
+        $ref: '#/definitions/ticket.TicketMessage'
+    type: object
+  ticket.DashBoardStats:
+    properties:
+      count:
+        type: integer
+      ticketType:
+        type: string
+      totalTicket:
+        type: integer
+    type: object
+  ticket.DeleteTicketResponse:
+    properties:
+      ok:
+        type: boolean
+    type: object
+  ticket.Environment:
+    properties:
+      id:
+        type: integer
+      name:
+        type: string
+    type: object
+  ticket.GetAdminUserResponse:
+    properties:
+      ok:
+        type: boolean
+      user:
+        items:
+          $ref: '#/definitions/ticket.User'
+        type: array
+    type: object
+  ticket.Issues:
+    properties:
+      description:
+        type: string
+      id:
+        type: integer
+      title:
+        type: string
+    type: object
+  ticket.ListTicketGroupResponse:
+    properties:
+      groups:
+        items:
+          $ref: '#/definitions/ticket.TicketGroup'
+        type: array
+      ok:
+        type: boolean
+    type: object
+  ticket.ListTicketResponse:
+    properties:
+      ok:
+        type: boolean
+      tickets:
+        items:
+          $ref: '#/definitions/ticket.TicketMessage'
+        type: array
+    type: object
+  ticket.Project:
+    properties:
+      id:
+        type: integer
+      name:
+        type: string
+    type: object
+  ticket.TicketConversation:
+    properties:
+      date:
+        type: integer
+      files:
+        items:
+          $ref: '#/definitions/ticket.Attachment'
+        type: array
+      id:
+        type: integer
+      message:
+        type: string
+      userAvatar:
+        type: string
+      userId:
+        type: integer
+      userName:
+        type: string
+    type: object
+  ticket.TicketDashBoardResponse:
+    properties:
+      ok:
+        type: boolean
+      stats:
+        items:
+          $ref: '#/definitions/ticket.DashBoardStats'
+        type: array
+    type: object
+  ticket.TicketDetailResponse:
+    properties:
+      conversation:
+        items:
+          $ref: '#/definitions/ticket.TicketConversation'
+        type: array
+      files:
+        items:
+          $ref: '#/definitions/ticket.Attachment'
+        type: array
+      ok:
+        type: boolean
+      ticketDetails:
+        $ref: '#/definitions/ticket.TicketMessage'
+    type: object
+  ticket.TicketGroup:
+    properties:
+      description:
+        type: string
+      id:
+        type: integer
+      issues:
+        items:
+          $ref: '#/definitions/ticket.Issues'
+        type: array
+      title:
+        type: string
+    type: object
+  ticket.TicketMessage:
+    properties:
+      application:
+        $ref: '#/definitions/ticket.Application'
+      assignee:
+        type: integer
+      category:
+        type: string
+      date:
+        type: integer
+      description:
+        type: string
+      environment:
+        $ref: '#/definitions/ticket.Environment'
+      id:
+        type: integer
+      isLastResponse:
+        type: boolean
+      lastResponse:
+        type: integer
+      notes:
+        type: string
+      priority:
+        type: string
+      project:
+        $ref: '#/definitions/ticket.Project'
+      status:
+        type: string
+      title:
+        type: string
+      user:
+        $ref: '#/definitions/ticket.User'
+    type: object
+  ticket.TicketRequest:
+    properties:
+      application:
+        type: integer
+      assignedTo:
+        type: integer
+      description:
+        type: string
+      environment:
+        type: integer
+      issueType:
+        type: integer
+      note:
+        type: string
+      priority:
+        type: string
+      project:
+        type: integer
+      status:
+        type: string
+      supportType:
+        type: integer
+      title:
+        type: string
+      userId:
+        type: integer
+    type: object
+  ticket.UpdateTicketResponse:
+    properties:
+      ok:
+        type: boolean
+      ticket:
+        $ref: '#/definitions/ticket.TicketMessage'
+    type: object
+  ticket.User:
+    properties:
+      email:
+        type: string
+      firstName:
+        type: string
+      id:
+        type: integer
+      image:
+        type: string
+      lastName:
+        type: string
+    type: object
+info:
+  contact:
+    email: info@01cloud.com
+    name: API Support
+  description: 01cloud-support
+  license:
+    name: Apache 2.0
+    url: http://www.apache.org/licenses/LICENSE-2.0.html
+  termsOfService: http://swagger.io/terms/
+  title: 01cloud-support
+  version: 1.0.0
+paths:
+  /ticket:
+    get:
+      consumes:
+      - application/json
+      description: This API Endpoint is used to List all the tickets opened by the
+        user
+      parameters:
+      - description: x-user-id
+        in: header
+        name: x-user-id
+        required: true
+        type: integer
+      - description: page
+        in: query
+        name: page
+        type: integer
+      - description: limit
+        in: query
+        name: limit
+        type: integer
+      - description: status
+        in: query
+        name: status
+        type: string
+      - description: category
+        in: query
+        name: category
+        type: string
+      - description: priority
+        in: query
+        name: priority
+        type: string
+      - description: query
+        in: query
+        name: query
+        type: string
+      - description: assignee_id
+        in: query
+        name: assignee_id
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/ticket.ListTicketResponse'
+      summary: List All Ticket Opened By the User
+      tags:
+      - tickets
+    post:
+      consumes:
+      - application/json
+      description: This API Endpoint is mainly used to create support Tickets
+      parameters:
+      - description: x-user-id
+        in: header
+        name: x-user-id
+        required: true
+        type: integer
+      - description: x-user-role
+        in: header
+        name: x-user-role
+        required: true
+        type: string
+      - description: ticket
+        in: body
+        name: ticket
+        required: true
+        schema:
+          $ref: '#/definitions/ticket.CreateTicketRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/ticket.CreateTicketResponse'
+      summary: Create Support Ticket
+      tags:
+      - tickets
+  /ticket/{id}:
+    delete:
+      consumes:
+      - application/json
+      description: Delete Ticket Details Access Restricted to ADMIN Only
+      parameters:
+      - description: x-user-id
+        in: header
+        name: x-user-id
+        required: true
+        type: integer
+      - description: x-user-role
+        in: header
+        name: x-user-role
+        required: true
+        type: string
+      - description: id
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/ticket.DeleteTicketResponse'
+      summary: Delete Ticket Access Restricted to ADMIN
+      tags:
+      - tickets
+    put:
+      consumes:
+      - application/json
+      description: Update Ticket Details Access Restricted to ADMIN Only
+      parameters:
+      - description: x-user-id
+        in: header
+        name: x-user-id
+        required: true
+        type: integer
+      - description: x-user-role
+        in: header
+        name: x-user-role
+        required: true
+        type: string
+      - description: id
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: ticket
+        in: body
+        name: ticket
+        required: true
+        schema:
+          $ref: '#/definitions/ticket.TicketRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/ticket.UpdateTicketResponse'
+      summary: Update Ticket Access Restricted to ADMIN
+      tags:
+      - tickets
+  /ticket/admin:
+    get:
+      consumes:
+      - application/json
+      description: This API Endpoint is used to List all the tickets opened by the
+        user
+      parameters:
+      - description: x-user-id
+        in: header
+        name: x-user-id
+        required: true
+        type: integer
+      - description: x-user-role
+        in: header
+        name: x-user-role
+        required: true
+        type: string
+      - description: user_id
+        in: query
+        name: user_id
+        type: integer
+      - description: page
+        in: query
+        name: page
+        type: integer
+      - description: limit
+        in: query
+        name: limit
+        type: integer
+      - description: status
+        in: query
+        name: status
+        type: string
+      - description: category
+        in: query
+        name: category
+        type: string
+      - description: priority
+        in: query
+        name: priority
+        type: string
+      - description: query
+        in: query
+        name: query
+        type: string
+      - description: assignee_id
+        in: query
+        name: assignee_id
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/ticket.ListTicketResponse'
+      summary: List All Ticket Opened By All the User [Admin Only Routes]
+      tags:
+      - tickets
+  /ticket/assign:
+    post:
+      consumes:
+      - application/json
+      description: This API Endpoint is used to assign ticket to respective Users
+        or representative
+      parameters:
+      - description: x-user-id
+        in: header
+        name: x-user-id
+        required: true
+        type: integer
+      - description: x-user-role
+        in: header
+        name: x-user-role
+        required: true
+        type: string
+      - description: ticket
+        in: body
+        name: ticket
+        required: true
+        schema:
+          $ref: '#/definitions/ticket.AssignTicketRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/ticket.AssignTicketResponse'
+      summary: Assign Ticket to People
+      tags:
+      - tickets
+  /ticket/dashboard:
+    get:
+      consumes:
+      - application/json
+      description: Stats of opened ticket and other details for Dashboard
+      parameters:
+      - description: x-user-id
+        in: header
+        name: x-user-id
+        required: true
+        type: integer
+      - description: x-user-role
+        in: header
+        name: x-user-role
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/ticket.TicketDashBoardResponse'
+      summary: Get Ticket Dashboard
+      tags:
+      - tickets
+  /ticket/details/{id}:
+    get:
+      consumes:
+      - application/json
+      description: This API Endpoint is used to get individual Ticket in Details
+      parameters:
+      - description: x-user-id
+        in: header
+        name: x-user-id
+        required: true
+        type: integer
+      - description: id
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/ticket.TicketDetailResponse'
+      summary: Get Ticket Details
+      tags:
+      - tickets
+  /ticket/group:
+    get:
+      consumes:
+      - application/json
+      description: List all the ticket Groups
+      parameters:
+      - description: x-user-id
+        in: header
+        name: x-user-id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/ticket.ListTicketGroupResponse'
+      summary: Get Ticket Groups
+      tags:
+      - tickets
+    post:
+      consumes:
+      - application/json
+      description: This API Endpoint is mainly used to create support Groups and Every
+        Ticket Must belongs to Ticket Group
+      parameters:
+      - description: x-user-id
+        in: header
+        name: x-user-id
+        required: true
+        type: integer
+      - description: x-user-role
+        in: header
+        name: x-user-role
+        required: true
+        type: string
+      - description: ticketGroup
+        in: body
+        name: ticketGroup
+        required: true
+        schema:
+          $ref: '#/definitions/ticket.CreateTicketGroupsRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/ticket.CreateTicketGroupsResponse'
+      summary: Create Ticket Groups
+      tags:
+      - tickets
+  /ticket/group/stats:
+    get:
+      consumes:
+      - application/json
+      description: List all the ticket Groups
+      parameters:
+      - description: x-user-id
+        in: header
+        name: x-user-id
+        required: true
+        type: integer
+      - description: x-user-role
+        in: header
+        name: x-user-role
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/ticket.TicketDashBoardResponse'
+      summary: Get Ticket Groups
+      tags:
+      - tickets
+  /ticket/issue:
+    post:
+      consumes:
+      - application/json
+      description: Issue Type Belongs to Ticket Groups and Each ticket belongs to
+        some issue type
+      parameters:
+      - description: x-user-id
+        in: header
+        name: x-user-id
+        required: true
+        type: integer
+      - description: x-user-role
+        in: header
+        name: x-user-role
+        required: true
+        type: string
+      - description: ticket
+        in: body
+        name: ticket
+        required: true
+        schema:
+          $ref: '#/definitions/ticket.CreateIssueTypeRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/ticket.CreateIssueTypeResponse'
+      summary: Create Issue Type
+      tags:
+      - tickets
+  /ticket/reply:
+    post:
+      consumes:
+      - application/json
+      description: This API Endpoint is used to create Reply for Ticket Conversation
+      parameters:
+      - description: x-user-id
+        in: header
+        name: x-user-id
+        required: true
+        type: integer
+      - description: ticket
+        in: body
+        name: ticket
+        required: true
+        schema:
+          $ref: '#/definitions/ticket.CreateTicketReplyRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/ticket.CreateTicketReplyResponse'
+      summary: Reply for the Ticket Conversation
+      tags:
+      - tickets
+  /ticket/user:
+    get:
+      consumes:
+      - application/json
+      description: Filters all users with Role Admin
+      parameters:
+      - description: x-user-id
+        in: header
+        name: x-user-id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/ticket.GetAdminUserResponse'
+      summary: Get All Admin Users
+      tags:
+      - tickets
+swagger: "2.0"

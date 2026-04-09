@@ -1,0 +1,287 @@
+syntax = "proto3";
+
+package ticket;
+
+option go_package = ".;ticket";
+
+service Ticket {
+    rpc GetAdmin(GetAdminUserRequest) returns (GetAdminUserResponse){}
+    rpc CreateTicket(CreateTicketRequest) returns (CreateTicketResponse) {}
+    rpc ListTicket(ListTicketRequest) returns (ListTicketResponse){}
+    rpc UpdateTicket(UpdateTicketRequest) returns (UpdateTicketResponse){}
+    rpc AssignTicket(AssignTicketRequest) returns(AssignTicketResponse){}
+    rpc DeleteTicket(DeleteTicketRequest) returns(DeleteTicketResponse){}
+    rpc ListTicketGroup(ListTicketGroupRequest) returns (ListTicketGroupResponse){}
+    rpc TicketDetail(TicketDetailRequest) returns (TicketDetailResponse){}
+    rpc CreateTicketReply(CreateTicketReplyRequest) returns (CreateTicketReplyResponse){}
+    rpc UploadAttachment(AttachmentRequest) returns(AttachmentResponse){}
+    rpc TicketDashBoard(TicketDashBoardRequest) returns(TicketDashBoardResponse){}
+    rpc CreateTicketNote(CreateTicketNoteRequest) returns(CreateTicketNoteResponse){}
+    rpc TicketGroups(TicketGroupsRequest) returns(TicketGroupsResponse){}
+    rpc CreateTicketGroups(CreateTicketGroupsRequest) returns(CreateTicketGroupsResponse){}
+    rpc CreateIssueType(CreateIssueTypeRequest) returns(CreateIssueTypeResponse){}
+}
+
+
+message GetAdminUserRequest{
+}
+
+message User{
+    int64 id =1;
+    string firstName=2;
+    string lastName=3;
+    string image=4;
+    string email=5;
+}
+
+message GetAdminUserResponse{
+    bool ok =1;
+    repeated User user =2;
+}
+
+message Application{
+    int64 id = 1;
+    string name=2;
+}
+
+message Environment{
+    int64 id=1;
+    string name=2;
+}
+
+message Project{
+    int64 id=1;
+    string name=2;
+}
+
+message Organization{
+    int64 id=1;
+    string name=2;
+}
+
+message TicketMessage{
+    int64 id =1;
+    string title =2;
+    string category=3;
+    string priority=4;
+    string status=5;
+    int64 assignee=6;
+    uint64 date =7;
+    uint64 lastResponse = 8;
+    bool isLastResponse =9;
+    Application application =10;
+    Environment environment =11;
+    Project project =12;
+    Organization organization=13;
+    User user = 14;
+    string notes = 15;
+    string description =16;
+}
+
+message Attachment {
+    string fileType =1;
+    string fileValue =2;
+    string fileName =3;
+}
+
+message ListTicketRequest{
+    int64 userId =1;
+    int64 limit=2;
+    int64 offset=3;
+    string status=4;
+    int64 category =5;
+    string priority=6;
+    string query=7;
+    int64 assigneeID=8;
+
+}
+
+message ListTicketResponse{
+    bool ok =1;
+    repeated TicketMessage tickets =2;
+}
+
+message TicketConversation{
+    int64 id =1;
+    int64 userId =2;
+    string userName =3;
+    string userAvatar=4;
+    string message =5;
+    string action=6;
+    uint64 date =7;
+    repeated Attachment files =8;
+}
+
+message TicketDetailRequest{
+    int64 id =1;
+    int64 userId =2;
+    string userRole=3;
+}
+
+
+
+message TicketDetailResponse{
+    bool ok=1;
+    TicketMessage ticketDetails =2;
+    repeated Attachment files =3;
+    repeated TicketConversation conversation=4;
+}
+
+message TicketRequest{
+    string title =1;
+    int64 supportType =2;
+    string priority =3;
+    int64 issueType =4;
+    int64 project =5;
+    int64 application =6;
+    int64 environment =7;
+    string description =8;
+    int64 userId =9;
+    int64 assignedTo=10;
+    string note = 11;
+    string status = 12;
+    int64 organization = 13;
+}
+
+message CreateTicketRequest {
+   TicketRequest ticket =1;
+   repeated Attachment files =2;
+}
+
+message CreateTicketResponse {
+    bool ok = 1;
+    TicketMessage ticket =2;
+}
+
+message UpdateTicketRequest{
+    TicketRequest ticket= 1;
+    int64 id = 2;
+    int64 userId=3;
+    string role =4;
+}
+
+message UpdateTicketResponse{
+    bool ok= 1;
+    TicketMessage ticket= 2;
+}
+
+message CreateTicketReplyRequest{
+    int64 ticketId =1;
+    string reply =2;
+    int64 userId=3;
+    repeated Attachment file =4;
+}
+
+message CreateTicketReplyResponse{
+    bool ok=1;
+}
+
+message AttachmentRequest{
+    Attachment file =1;
+}
+
+message AttachmentResponse{
+    bool ok=1;
+}
+
+message TicketDashBoardRequest{
+    int64 userId =1;
+}
+
+message DashBoardStats {
+    int32 totalTicket =1;
+    int32 count =2;
+    string ticketType =3;
+}
+
+message TicketDashBoardResponse{
+    bool ok = 1;
+    repeated DashBoardStats stats = 2;
+}
+
+message CreateTicketNoteRequest{
+    int64 ticketId =1;
+    int64 userId=2;
+    string note=3;
+}
+
+message CreateTicketNoteResponse{
+    bool ok=1;
+}
+
+message AssignTicketRequest{
+    int64 ticketId=1;
+    int64 assignedTo=2;
+    int64 assignedBy=3;
+}
+
+message AssignTicketResponse{
+    bool ok=1;
+}
+
+message Issues{
+    int64 id =1;
+    string title=2;
+    string description=3;
+}
+
+message TicketGroup{
+    int64 id =1;
+    string title=2;
+    string description=3;
+    repeated Issues issues=4;
+}
+
+
+message ListTicketGroupRequest{
+
+}
+
+message ListTicketGroupResponse{
+    repeated TicketGroup groups=1;
+    bool ok=2;
+}
+
+message TicketGroupsRequest{
+    int64 userId=1;
+}
+
+message TicketGroupStat{
+    uint64 date =1;
+    string serviceType =2;
+    int32 issueCount =3;
+    int32 assigneeCount =4;
+    bool status=5;
+}
+
+message TicketGroupsResponse{
+    repeated TicketGroupStat groups =1;
+    bool ok=2;
+}
+
+message CreateTicketGroupsRequest{
+    string title= 1;
+    string description = 2;
+}
+
+message CreateTicketGroupsResponse{
+    bool ok=1;
+}
+
+message CreateIssueTypeRequest{
+    string title=1;
+    int64 supportType=2;
+    string description=3;
+}
+
+message CreateIssueTypeResponse{
+    bool ok=1;
+}
+
+message DeleteTicketRequest{
+    int64 id=1;
+}
+
+message DeleteTicketResponse{
+    bool ok=1;
+}
