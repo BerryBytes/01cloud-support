@@ -5,8 +5,7 @@ Sync Impact Report
   III. Contract-First Interfaces, IV. Tested Changes, V. Observability & Config Hygiene
 - Sections added: Technology Constraints, Development Workflow, Governance
 - Templates: plan/spec/tasks templates reviewed — no changes required
-- Follow-up TODOs: resolve the 93 existing golangci-lint v2 findings (gosec, staticcheck, revive, goconst, noctx);
-  regenerate pkg/proto with current protoc-gen-go + protoc-gen-go-grpc
+- Follow-up TODOs: regenerate pkg/proto with current protoc-gen-go + protoc-gen-go-grpc
 -->
 
 # 01cloud-support Constitution
