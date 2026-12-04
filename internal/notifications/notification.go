@@ -4,9 +4,10 @@ import (
 	"context"
 	"fmt"
 
-	pb "github.com/berrybytes/01cloud-support/pkg/proto/notification"
 	"github.com/sirupsen/logrus"
 	"google.golang.org/grpc"
+
+	pb "github.com/berrybytes/01cloud-support/pkg/proto/notification"
 )
 
 func PublishNotificationBase(conn grpc.ClientConnInterface, data *pb.Notification) (*pb.Notification, error) {

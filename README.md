@@ -2,7 +2,7 @@
 
 > A Go-based support ticketing backend with gRPC services, HTTP APIs, Swagger docs, notification workflows, and multi-tenant project support.
 
-[![Go](https://img.shields.io/badge/Go-1.13+-00ADD8?logo=go&logoColor=white)](go.mod)
+[![Go](https://img.shields.io/badge/Go-1.27+-00ADD8?logo=go&logoColor=white)](go.mod)
 [![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
 [![API](https://img.shields.io/badge/API-gRPC%20%2B%20HTTP-0A7B83)](#api-surface)
 
@@ -42,7 +42,7 @@
 
 ### Prerequisites
 
-- Go 1.13 or newer
+- Go 1.27 or newer
 - PostgreSQL or another compatible relational database
 - Make
 - Docker if you want to use container-based targets

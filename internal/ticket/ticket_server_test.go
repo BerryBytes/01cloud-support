@@ -11,15 +11,29 @@ import (
 	"testing"
 
 	"github.com/DATA-DOG/go-sqlmock"
-	"github.com/berrybytes/01cloud-support/internal/models"
-	pb "github.com/berrybytes/01cloud-support/pkg/proto"
 	"github.com/jinzhu/gorm"
 	"github.com/joho/godotenv"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/codes"
+	"google.golang.org/grpc/credentials/insecure"
 	"google.golang.org/grpc/status"
 	"google.golang.org/grpc/test/bufconn"
 	"gopkg.in/go-playground/assert.v1"
+
+	"github.com/berrybytes/01cloud-support/internal/models"
+	pb "github.com/berrybytes/01cloud-support/pkg/proto"
+)
+
+// Shared test values.
+const (
+	bufTarget              = "passthrough:///bufnet"
+	colID                  = "id"
+	errTitleRequired       = "title is required"
+	errRecordNotFound      = "record not found"
+	errSupportTypeNotFound = "Support Type ID not found"
+	priorityHigh           = "High"
+	issueTitle             = "Deployment Pipeline Not working"
+	issueDescription       = "This issue originated due to..."
 )
 
 func TestMain(m *testing.M) {
@@ -70,7 +84,7 @@ type TestClient struct {
 	Mock sqlmock.Sqlmock
 }
 
-func (t *TestClient) Create(ticket *models.Ticket) (*models.Ticket, error) {
+func (t *TestClient) Create(_ *models.Ticket) (*models.Ticket, error) {
 	return nil, nil
 }
 
@@ -89,12 +103,12 @@ func TestServer_CreateTicketGroups(t *testing.T) {
 			415,
 			&pb.CreateTicketGroupsResponse{Ok: false},
 			codes.Internal,
-			"title is required",
+			errTitleRequired,
 		},
 	}
 	ctx := context.Background()
 	var server = NewTestClient()
-	conn, err := grpc.DialContext(ctx, "", grpc.WithInsecure(), grpc.WithContextDialer(dialer(server)))
+	conn, err := grpc.NewClient(bufTarget, grpc.WithTransportCredentials(insecure.NewCredentials()), grpc.WithContextDialer(dialer(server)))
 
 	if err != nil {
 		log.Fatal(err)
@@ -108,7 +122,7 @@ func TestServer_CreateTicketGroups(t *testing.T) {
 		t.Run(tt.name, func(t *testing.T) {
 			server.Mock.ExpectQuery(regexp.QuoteMeta(`INSERT INTO "support_types"`)).
 				WillReturnRows(sqlmock.NewRows(
-					[]string{"id"})).WillReturnError(nil)
+					[]string{colID})).WillReturnError(nil)
 			request := &pb.CreateTicketGroupsRequest{Title: tt.title}
 			response, err := client.CreateTicketGroups(ctx, request)
 			if response != nil {
@@ -143,7 +157,7 @@ func TestServer_CreateIssueType(t *testing.T) {
 			1,
 			&pb.CreateIssueTypeResponse{Ok: false},
 			codes.Internal,
-			"title is required",
+			errTitleRequired,
 		},
 		{
 			"Bad Issue",
@@ -151,12 +165,12 @@ func TestServer_CreateIssueType(t *testing.T) {
 			2255555,
 			&pb.CreateIssueTypeResponse{Ok: false},
 			codes.Internal,
-			"record not found",
+			errRecordNotFound,
 		},
 	}
 	ctx := context.Background()
 	var server = NewTestClient()
-	conn, err := grpc.DialContext(ctx, "", grpc.WithInsecure(), grpc.WithContextDialer(dialer(server)))
+	conn, err := grpc.NewClient(bufTarget, grpc.WithTransportCredentials(insecure.NewCredentials()), grpc.WithContextDialer(dialer(server)))
 	if err != nil {
 		log.Fatal(err)
 	}
@@ -169,9 +183,9 @@ func TestServer_CreateIssueType(t *testing.T) {
 		t.Run(tt.name, func(t *testing.T) {
 			server.Mock.MatchExpectationsInOrder(false)
 			server.Mock.ExpectQuery(regexp.QuoteMeta(`SELECT * FROM "support_types"`)).WillReturnRows(sqlmock.NewRows(
-				[]string{"id"}))
+				[]string{colID}))
 			server.Mock.ExpectQuery(regexp.QuoteMeta(`INSERT INTO "issue_types"`)).WillReturnRows(sqlmock.NewRows(
-				[]string{"id"}))
+				[]string{colID}))
 			request := &pb.CreateIssueTypeRequest{Title: tt.title, SupportType: tt.supportType}
 			response, err := client.CreateIssueType(ctx, request)
 
@@ -213,15 +227,15 @@ func TestServer_CreateTicket(t *testing.T) {
 			"",
 			748,
 			512,
-			"High",
+			priorityHigh,
 			145,
 			752,
 			354,
 			2,
-			"This issue originated due to...",
+			issueDescription,
 			&pb.CreateTicketResponse{Ok: false},
 			codes.Internal,
-			"title is required",
+			errTitleRequired,
 		},
 		{
 			"Ticket Without UserId",
@@ -233,29 +247,29 @@ func TestServer_CreateTicket(t *testing.T) {
 			752,
 			354,
 			2,
-			"This issue originated due to...",
+			issueDescription,
 			&pb.CreateTicketResponse{Ok: false},
 			codes.Internal,
 			"user ID is required",
 		},
 		{
-			"Support Type ID not found",
-			"Deployment Pipeline Not working",
+			errSupportTypeNotFound,
+			issueTitle,
 			741,
 			360,
-			"High",
+			priorityHigh,
 			149,
 			754,
 			353,
 			1,
-			"This issue originated due to...",
+			issueDescription,
 			nil,
 			codes.Internal,
-			"record not found",
+			errRecordNotFound,
 		},
 		{
-			"Support Type ID not found",
-			"Deployment Pipeline Not working",
+			errSupportTypeNotFound,
+			issueTitle,
 			741,
 			360,
 			"",
@@ -263,7 +277,7 @@ func TestServer_CreateTicket(t *testing.T) {
 			754,
 			353,
 			1,
-			"This issue originated due to...",
+			issueDescription,
 			&pb.CreateTicketResponse{Ok: false},
 			codes.Internal,
 			"priority is required",
@@ -272,7 +286,7 @@ func TestServer_CreateTicket(t *testing.T) {
 	ctx := context.Background()
 	var server = NewTestClient()
 
-	conn, err := grpc.DialContext(ctx, "", grpc.WithInsecure(), grpc.WithContextDialer(dialer(server)))
+	conn, err := grpc.NewClient(bufTarget, grpc.WithTransportCredentials(insecure.NewCredentials()), grpc.WithContextDialer(dialer(server)))
 
 	if err != nil {
 		log.Fatal(err)
@@ -298,13 +312,13 @@ func TestServer_CreateTicket(t *testing.T) {
 			}
 			server.Mock.MatchExpectationsInOrder(false)
 			server.Mock.ExpectQuery(regexp.QuoteMeta(`SELECT * FROM "support_types"`)).WillReturnRows(sqlmock.NewRows(
-				[]string{"id"}))
+				[]string{colID}))
 			server.Mock.ExpectQuery(regexp.QuoteMeta(`SELECT * FROM "issue_types"`)).WillReturnRows(sqlmock.NewRows(
-				[]string{"id"}))
+				[]string{colID}))
 			server.Mock.ExpectQuery(regexp.QuoteMeta(`SELECT * FROM "support_types"`)).WillReturnRows(sqlmock.NewRows(
-				[]string{"id"}))
+				[]string{colID}))
 			server.Mock.ExpectQuery(regexp.QuoteMeta(`INSERT INTO "tickets"`)).WillReturnRows(sqlmock.NewRows(
-				[]string{"id"}))
+				[]string{colID}))
 			response, err := client.CreateTicket(ctx, request)
 
 			if response != nil {
@@ -339,7 +353,7 @@ func TestServer_AssignTicket(t *testing.T) {
 			1475,
 			&pb.AssignTicketResponse{Ok: false},
 			codes.NotFound,
-			"record not found",
+			errRecordNotFound,
 		},
 		{
 			"UserId doesn't exists",
@@ -353,7 +367,7 @@ func TestServer_AssignTicket(t *testing.T) {
 
 	ctx := context.Background()
 	server := NewTestClient()
-	conn, err := grpc.DialContext(ctx, "", grpc.WithInsecure(), grpc.WithContextDialer(dialer(server)))
+	conn, err := grpc.NewClient(bufTarget, grpc.WithTransportCredentials(insecure.NewCredentials()), grpc.WithContextDialer(dialer(server)))
 
 	if err != nil {
 		log.Fatal(err)
@@ -365,14 +379,14 @@ func TestServer_AssignTicket(t *testing.T) {
 		tt := tt
 		t.Run(tt.name, func(t *testing.T) {
 			server.Mock.MatchExpectationsInOrder(false)
-			request := &pb.AssignTicketRequest{TicketId: tt.ticketID, AssignedTo: tt.assignedTo}
+			request := &pb.AssignTicketRequest{TicketId: tt.ticketID, AssignedTo: tt.assignedTo, AssignedBy: 1}
 			server.Mock.ExpectQuery(regexp.QuoteMeta(`SELECT * FROM "tickets"`)).
 				WillReturnRows(sqlmock.NewRows(
-					[]string{"id"}))
+					[]string{colID}))
 
 			server.Mock.ExpectQuery(regexp.QuoteMeta(`UPDATE "tickets"`)).
 				WillReturnRows(sqlmock.NewRows(
-					[]string{"id"}))
+					[]string{colID}))
 			response, err := client.AssignTicket(ctx, request)
 
 			if response != nil {
@@ -409,13 +423,13 @@ func TestServer_CreateTicketNote(t *testing.T) {
 			"Note for the ticket",
 			&pb.CreateTicketNoteResponse{Ok: false},
 			codes.Internal,
-			"record not found",
+			errRecordNotFound,
 		},
 	}
 
 	ctx := context.Background()
 	server := NewTestClient()
-	conn, err := grpc.DialContext(ctx, "", grpc.WithInsecure(), grpc.WithContextDialer(dialer(server)))
+	conn, err := grpc.NewClient(bufTarget, grpc.WithTransportCredentials(insecure.NewCredentials()), grpc.WithContextDialer(dialer(server)))
 
 	if err != nil {
 		log.Fatal(err)
@@ -430,18 +444,18 @@ func TestServer_CreateTicketNote(t *testing.T) {
 			server.Mock.MatchExpectationsInOrder(false)
 			server.Mock.ExpectQuery(regexp.QuoteMeta(`SELECT * FROM "tickets"`)).
 				WillReturnRows(sqlmock.NewRows(
-					[]string{"id"}))
+					[]string{colID}))
 
 			server.Mock.ExpectQuery(regexp.QuoteMeta(`SELECT * FROM "support_types"`)).
 				WillReturnRows(sqlmock.NewRows(
-					[]string{"id"}))
+					[]string{colID}))
 
 			server.Mock.ExpectQuery(regexp.QuoteMeta(`SELECT * FROM "issue_types"`)).
 				WillReturnRows(sqlmock.NewRows(
-					[]string{"id"}))
+					[]string{colID}))
 			server.Mock.ExpectQuery(regexp.QuoteMeta(`UPDATE "tickets"`)).
 				WillReturnRows(sqlmock.NewRows(
-					[]string{"id"}))
+					[]string{colID}))
 			response, err := client.CreateTicketNote(ctx, request)
 
 			if response != nil {
@@ -492,7 +506,7 @@ func TestServer_CreateTicketReply(t *testing.T) {
 	}
 	ctx := context.Background()
 	server := NewTestClient()
-	conn, err := grpc.DialContext(ctx, "", grpc.WithInsecure(), grpc.WithContextDialer(dialer(server)))
+	conn, err := grpc.NewClient(bufTarget, grpc.WithTransportCredentials(insecure.NewCredentials()), grpc.WithContextDialer(dialer(server)))
 
 	if err != nil {
 		log.Fatal(err)
@@ -507,18 +521,18 @@ func TestServer_CreateTicketReply(t *testing.T) {
 			request := &pb.CreateTicketReplyRequest{TicketId: tt.ticketID, Reply: tt.reply, UserId: tt.userID}
 			server.Mock.ExpectQuery(regexp.QuoteMeta(`SELECT * FROM "tickets"`)).
 				WillReturnRows(sqlmock.NewRows(
-					[]string{"id"}).AddRow(1))
+					[]string{colID}).AddRow(1))
 
 			server.Mock.ExpectQuery(regexp.QuoteMeta(`SELECT * FROM "support_types"`)).
 				WillReturnRows(sqlmock.NewRows(
-					[]string{"id"}).AddRow(1))
+					[]string{colID}).AddRow(1))
 
 			server.Mock.ExpectQuery(regexp.QuoteMeta(`SELECT * FROM "issue_types"`)).
 				WillReturnRows(sqlmock.NewRows(
-					[]string{"id"}).AddRow(1))
+					[]string{colID}).AddRow(1))
 
 			server.Mock.ExpectQuery(regexp.QuoteMeta(`INSERT INTO "ticket_comments"`)).WillReturnRows(sqlmock.NewRows(
-				[]string{"id"}))
+				[]string{colID}))
 
 			response, err := client.CreateTicketReply(ctx, request)
 			if response != nil {
@@ -541,7 +555,7 @@ func TestServer_CreateTicketReply(t *testing.T) {
 func TestServer_ListTicket(t *testing.T) {
 	ctx := context.Background()
 	var server = NewTestClient()
-	conn, err := grpc.DialContext(ctx, "", grpc.WithInsecure(), grpc.WithContextDialer(dialer(server)))
+	conn, err := grpc.NewClient(bufTarget, grpc.WithTransportCredentials(insecure.NewCredentials()), grpc.WithContextDialer(dialer(server)))
 	if err != nil {
 		log.Fatal(err)
 	}
@@ -551,7 +565,7 @@ func TestServer_ListTicket(t *testing.T) {
 	client := pb.NewTicketClient(conn)
 	server.Mock.ExpectQuery(regexp.QuoteMeta(`SELECT * FROM "tickets"`)).
 		WillReturnRows(sqlmock.NewRows(
-			[]string{"id"}))
+			[]string{colID}))
 	data, err := client.ListTicket(ctx, &pb.ListTicketRequest{UserId: 1475})
 	if err != nil {
 		t.Error("error not expected", err.Error())
@@ -566,7 +580,7 @@ func TestServer_ListTicket(t *testing.T) {
 func TestServer_GetAdmin(t *testing.T) {
 	ctx := context.Background()
 	var server = NewTestClient()
-	conn, err := grpc.DialContext(ctx, "", grpc.WithInsecure(), grpc.WithContextDialer(dialer(server)))
+	conn, err := grpc.NewClient(bufTarget, grpc.WithTransportCredentials(insecure.NewCredentials()), grpc.WithContextDialer(dialer(server)))
 	if err != nil {
 		log.Fatal(err)
 	}
@@ -576,7 +590,7 @@ func TestServer_GetAdmin(t *testing.T) {
 	client := pb.NewTicketClient(conn)
 	server.Mock.ExpectQuery(regexp.QuoteMeta(`SELECT * FROM "users"`)).
 		WillReturnRows(sqlmock.NewRows(
-			[]string{"id"}))
+			[]string{colID}))
 	data, err := client.GetAdmin(ctx, &pb.GetAdminUserRequest{})
 	if err != nil {
 		t.Error("error not expected", err.Error())
@@ -591,7 +605,7 @@ func TestServer_GetAdmin(t *testing.T) {
 // func TestServer_DeleteTicket(t *testing.T) {
 // 	ctx := context.Background()
 // 	var server = NewTestClient()
-// 	conn, err := grpc.DialContext(ctx, "", grpc.WithInsecure(), grpc.WithContextDialer(dialer(server)))
+// 	conn, err := grpc.NewClient(bufTarget, grpc.WithTransportCredentials(insecure.NewCredentials()), grpc.WithContextDialer(dialer(server)))
 // 	if err != nil {
 // 		log.Fatal(err)
 // 	}
@@ -600,7 +614,7 @@ func TestServer_GetAdmin(t *testing.T) {
 // 	client := pb.NewTicketClient(conn)
 // 	server.Mock.ExpectQuery(regexp.QuoteMeta(`UPDATE "tickets"`)).
 // 		WillReturnRows(sqlmock.NewRows(
-// 			[]string{"id"}))
+// 			[]string{colID}))
 // 	data, err := client.DeleteTicket(ctx, &pb.DeleteTicketRequest{})
 // 	if err != nil {
 // 		t.Error("error not expected", err.Error())
@@ -615,7 +629,7 @@ func TestServer_GetAdmin(t *testing.T) {
 func TestServer_TicketDashBoard(t *testing.T) {
 	ctx := context.Background()
 	var server = NewTestClient()
-	conn, err := grpc.DialContext(ctx, "", grpc.WithInsecure(), grpc.WithContextDialer(dialer(server)))
+	conn, err := grpc.NewClient(bufTarget, grpc.WithTransportCredentials(insecure.NewCredentials()), grpc.WithContextDialer(dialer(server)))
 	if err != nil {
 		log.Fatal(err)
 	}
@@ -626,7 +640,7 @@ func TestServer_TicketDashBoard(t *testing.T) {
 	(select count(*) from issue_types it) totalIssue
 	from tickets
 	group by status`)).WillReturnRows(sqlmock.NewRows(
-		[]string{"id"}))
+		[]string{colID}))
 	data, err := client.TicketDashBoard(ctx, &pb.TicketDashBoardRequest{UserId: 146})
 	if err != nil {
 		t.Error("error not expected", err.Error())
@@ -651,7 +665,7 @@ func TestServer_TicketDetail(t *testing.T) {
 			4789,
 			&pb.TicketDetailResponse{Ok: false},
 			codes.OK,
-			"record not found",
+			errRecordNotFound,
 		},
 		{
 			"Zero Ticket ID",
@@ -663,7 +677,7 @@ func TestServer_TicketDetail(t *testing.T) {
 	}
 	ctx := context.Background()
 	server := NewTestClient()
-	conn, err := grpc.DialContext(ctx, "", grpc.WithInsecure(), grpc.WithContextDialer(dialer(server)))
+	conn, err := grpc.NewClient(bufTarget, grpc.WithTransportCredentials(insecure.NewCredentials()), grpc.WithContextDialer(dialer(server)))
 	if err != nil {
 		log.Fatal(err)
 	}
@@ -678,17 +692,17 @@ func TestServer_TicketDetail(t *testing.T) {
 			server.Mock.ExpectQuery(regexp.QuoteMeta(`SELECT * FROM "ticket_comments"`)).
 				WithArgs(tt.id).
 				WillReturnRows(sqlmock.NewRows(
-					[]string{"id"}))
+					[]string{colID}))
 
 			server.Mock.ExpectQuery(regexp.QuoteMeta(`SELECT * FROM "tickets"`)).
 				WithArgs(tt.id).
 				WillReturnRows(sqlmock.NewRows(
-					[]string{"id"}))
+					[]string{colID}))
 
 			server.Mock.ExpectQuery(regexp.QuoteMeta(`SELECT * FROM "ticket_meta"`)).
 				WithArgs(tt.id).
 				WillReturnRows(sqlmock.NewRows(
-					[]string{"id"}))
+					[]string{colID}))
 			response, err := client.TicketDetail(ctx, request)
 
 			if response != nil {
@@ -711,7 +725,7 @@ func TestServer_TicketDetail(t *testing.T) {
 func TestServer_TicketGroups(t *testing.T) {
 	ctx := context.Background()
 	server := NewTestClient()
-	conn, err := grpc.DialContext(ctx, "", grpc.WithInsecure(), grpc.WithContextDialer(dialer(server)))
+	conn, err := grpc.NewClient(bufTarget, grpc.WithTransportCredentials(insecure.NewCredentials()), grpc.WithContextDialer(dialer(server)))
 	if err != nil {
 		log.Fatal(err)
 	}
@@ -724,7 +738,7 @@ func TestServer_TicketGroups(t *testing.T) {
 	where t.support_type_id = st.id) assignees
 	from support_types st`)).
 		WillReturnRows(sqlmock.NewRows(
-			[]string{"id"}))
+			[]string{colID}))
 	client := pb.NewTicketClient(conn)
 
 	data, err := client.TicketGroups(ctx, &pb.TicketGroupsRequest{UserId: 14})
@@ -735,5 +749,55 @@ func TestServer_TicketGroups(t *testing.T) {
 		assert.Equal(t, len(data.Groups), 0)
 	} else {
 		t.Error("data should not be blank")
+	}
+}
+
+// Invalid IDs must be rejected before any database call: with gorm v1 a zero
+// primary key can turn an update into an insert or a delete into a table-wide one.
+func TestServer_RejectsInvalidIDs(t *testing.T) {
+	ctx := context.Background()
+	server := NewTestClient()
+	conn, err := grpc.NewClient(bufTarget, grpc.WithTransportCredentials(insecure.NewCredentials()), grpc.WithContextDialer(dialer(server)))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer conn.Close()
+	client := pb.NewTicketClient(conn)
+
+	calls := map[string]func() error{
+		"DeleteTicket negative id": func() error {
+			_, err := client.DeleteTicket(ctx, &pb.DeleteTicketRequest{Id: -1})
+			return err
+		},
+		"DeleteTicket zero id": func() error {
+			_, err := client.DeleteTicket(ctx, &pb.DeleteTicketRequest{Id: 0})
+			return err
+		},
+		"UpdateTicket negative id": func() error {
+			_, err := client.UpdateTicket(ctx, &pb.UpdateTicketRequest{Id: -5, UserId: 1, Ticket: &pb.TicketRequest{}})
+			return err
+		},
+		"UpdateTicket negative user id": func() error {
+			_, err := client.UpdateTicket(ctx, &pb.UpdateTicketRequest{Id: 5, UserId: -1, Ticket: &pb.TicketRequest{}})
+			return err
+		},
+		"AssignTicket negative ticket id": func() error {
+			_, err := client.AssignTicket(ctx, &pb.AssignTicketRequest{TicketId: -1, AssignedTo: 2, AssignedBy: 3})
+			return err
+		},
+		"AssignTicket missing assigned by": func() error {
+			_, err := client.AssignTicket(ctx, &pb.AssignTicketRequest{TicketId: 1, AssignedTo: 2})
+			return err
+		},
+	}
+	for name, call := range calls {
+		t.Run(name, func(t *testing.T) {
+			if code := status.Code(call()); code != codes.InvalidArgument {
+				t.Errorf("want InvalidArgument, got %v", code)
+			}
+		})
+	}
+	if err := server.Mock.ExpectationsWereMet(); err != nil {
+		t.Error(err)
 	}
 }
