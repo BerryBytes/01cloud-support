@@ -4,8 +4,9 @@ import (
 	"errors"
 	"time"
 
-	pb "github.com/berrybytes/01cloud-support/pkg/proto"
 	"github.com/jinzhu/gorm"
+
+	pb "github.com/berrybytes/01cloud-support/pkg/proto"
 )
 
 type IssueType struct {

@@ -1,15 +1,14 @@
 package utils
 
 import (
-	"context"
 	"errors"
 	"flag"
 	"strings"
-	"time"
 
 	log "github.com/sirupsen/logrus"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/credentials"
+	"google.golang.org/grpc/credentials/insecure"
 	"google.golang.org/grpc/testdata"
 )
 
@@ -21,8 +20,6 @@ var (
 const TimeOutTime = 3
 
 func GRPCConnection(serverURL string) (*grpc.ClientConn, error) {
-	ctx, cancel := context.WithTimeout(context.Background(), TimeOutTime*time.Minute)
-	defer cancel()
 	if serverURL == "" {
 		return nil, errors.New("server Url not passed")
 	}
@@ -42,10 +39,10 @@ func GRPCConnection(serverURL string) (*grpc.ClientConn, error) {
 		opts = append(opts, grpc.WithTransportCredentials(cred))
 	} else {
 		log.Info("creates with insecure")
-		opts = append(opts, grpc.WithInsecure())
+		opts = append(opts, grpc.WithTransportCredentials(insecure.NewCredentials()))
 	}
 	log.Info("Dialing ...")
-	conn, err := grpc.DialContext(ctx, serverURL, opts...)
+	conn, err := grpc.NewClient(serverURL, opts...)
 	if err != nil {
 		log.Errorf("fail to dial: %v", err)
 		return nil, err

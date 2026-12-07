@@ -43,7 +43,7 @@ func GetMailForOwner(toUser string, ticketID uint, ticketTitle, assignedUser str
 	return SendEmailWithAction(toUser, ticketID, subject, body)
 }
 
-func GetMailForConversation(toUser string, ticketID uint, ticketTitle, userName string) notification.SendEmailMessage {
+func GetMailForConversation(toUser string, ticketID uint, ticketTitle, _ string) notification.SendEmailMessage {
 	subject := fmt.Sprintf("Reply for ticket #%d", ticketID)
 	body := fmt.Sprintf("You got reply on your ticket titled '%s'[Ticket ID: #%d]. Click to see the message.", ticketTitle, ticketID)
 	return SendEmailWithAction(toUser, ticketID, subject, body)

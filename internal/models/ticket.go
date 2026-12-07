@@ -7,8 +7,9 @@ import (
 	"strings"
 	"time"
 
-	pb "github.com/berrybytes/01cloud-support/pkg/proto"
 	"github.com/jinzhu/gorm"
+
+	pb "github.com/berrybytes/01cloud-support/pkg/proto"
 )
 
 type Ticket struct {
@@ -149,17 +150,24 @@ func (data *Ticket) TicketDashBoard(db *gorm.DB) (*[]TicketDashboardStats, error
 	return &stats, nil
 }
 
+// Ticket columns that FindAll can filter on.
+const (
+	colUserID           = "user_id"
+	colAssignedToUserID = "assigned_to_user_id"
+	colSupportTypeID    = "support_type_id"
+)
+
 func (data *Ticket) FindAll(db *gorm.DB, query *ListTicketAdminQuery) ([]Ticket, error) {
 	datas := []Ticket{}
 	queryMap := map[string]interface{}{
-		"user_id":             query.UserID,
-		"assigned_to_user_id": query.AsigneedID,
-		"support_type_id":     query.Category,
+		colUserID:           query.UserID,
+		colAssignedToUserID: query.AsigneedID,
+		colSupportTypeID:    query.Category,
 	}
 	m := make(map[string]interface{})
 	for i, val := range queryMap {
 		switch i {
-		case "user_id", "assigned_to_user_id", "support_type_id":
+		case colUserID, colAssignedToUserID, colSupportTypeID:
 			if !reflect.ValueOf(val).IsZero() {
 				m[i] = val
 			}

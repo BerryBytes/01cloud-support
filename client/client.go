@@ -8,13 +8,14 @@ import (
 	pb "github.com/berrybytes/01cloud-support/pkg/proto"
 
 	"google.golang.org/grpc"
+	"google.golang.org/grpc/credentials/insecure"
 )
 
 const MaxWaitTime = 5
 
 func main() {
 	// Set up a connection to the server.
-	conn, err := grpc.Dial("localhost:50051", grpc.WithInsecure(), grpc.WithBlock())
+	conn, err := grpc.NewClient("localhost:50051", grpc.WithTransportCredentials(insecure.NewCredentials()))
 	if err != nil {
 		log.Fatalf("did not connect: %v", err)
 	}
@@ -115,6 +116,7 @@ func assignTicket(ctx context.Context, c pb.TicketClient) {
 	r, err := c.AssignTicket(ctx, &pb.AssignTicketRequest{
 		TicketId:   14,
 		AssignedTo: 14789,
+		AssignedBy: 1,
 	})
 
 	if err != nil {

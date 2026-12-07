@@ -4,8 +4,10 @@ import (
 	"errors"
 	"time"
 
-	pb "github.com/berrybytes/01cloud-support/pkg/proto"
 	"github.com/jinzhu/gorm"
+
+	"github.com/berrybytes/01cloud-support/internal/convert"
+	pb "github.com/berrybytes/01cloud-support/pkg/proto"
 )
 
 type TicketComment struct {
@@ -23,10 +25,21 @@ func (data *TicketComment) Prepare() {
 	data.UpdatedAt = time.Now()
 }
 
-func (data *TicketComment) FromGrpc(protoMessage *pb.CreateTicketReplyRequest) {
-	data.TicketID = uint(protoMessage.TicketId)
+// FromGrpc fills the comment from a reply request. It returns an
+// InvalidArgument error for negative IDs; zero IDs are rejected by Validate.
+func (data *TicketComment) FromGrpc(protoMessage *pb.CreateTicketReplyRequest) error {
+	ticketID, err := convert.NonNegativeID(protoMessage.TicketId)
+	if err != nil {
+		return err
+	}
+	userID, err := convert.NonNegativeID(protoMessage.UserId)
+	if err != nil {
+		return err
+	}
+	data.TicketID = ticketID
 	data.Comment = protoMessage.Reply
-	data.UserID = uint(protoMessage.UserId)
+	data.UserID = userID
+	return nil
 }
 
 func (data *TicketComment) Validate() error {

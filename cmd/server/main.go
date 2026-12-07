@@ -1,16 +1,18 @@
 package main
 
 import (
+	"context"
 	"fmt"
 	"net"
 	"os"
 
-	ticket "github.com/berrybytes/01cloud-support/internal/ticket"
-	pb "github.com/berrybytes/01cloud-support/pkg/proto"
 	"github.com/joho/godotenv"
 	log "github.com/sirupsen/logrus"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/reflection"
+
+	ticket "github.com/berrybytes/01cloud-support/internal/ticket"
+	pb "github.com/berrybytes/01cloud-support/pkg/proto"
 )
 
 func main() {
@@ -20,7 +22,7 @@ func main() {
 	}
 
 	address := os.Getenv("GRPC_SERVER_PORT")
-	listener, err := net.Listen("tcp", fmt.Sprintf(":%v", address))
+	listener, err := (&net.ListenConfig{}).Listen(context.Background(), "tcp", fmt.Sprintf(":%v", address))
 
 	if err != nil {
 		log.Fatal(err)
