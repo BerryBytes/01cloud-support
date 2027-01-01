@@ -37,8 +37,9 @@ const (
 )
 
 func TestMain(m *testing.M) {
-	err := godotenv.Load(os.ExpandEnv("../../.env"))
-	if err != nil {
+	// The .env file is optional: these tests use a mocked database.
+	err := godotenv.Load("../../.env")
+	if err != nil && !os.IsNotExist(err) {
 		log.Fatalf("Error getting env %v\n", err)
 	}
 
